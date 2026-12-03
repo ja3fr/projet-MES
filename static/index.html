@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal des arrêts SBC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230C4890%22/%3E%3Crect x=%224%22 y=%224%22 width=%228%22 height=%228%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="brandbar">
+  <div class="brandbar-in">
+    <div class="brand">
+      <span class="logo-plate"><img src="logo.jpg" alt="Délice Holding" width="582" height="343"></span>
+      <div>
+        <span class="eyebrow">Usine SBC</span>
+        <h1>Journal des arrêts des lignes</h1>
+      </div>
+    </div>
+    <div class="fleet" id="fleet" aria-live="polite"></div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="t-saisie" aria-selected="true" aria-controls="tab-saisie">Saisie</button>
+      <button type="button" role="tab" id="t-analyse" aria-selected="false" aria-controls="tab-analyse">Analyse</button>
+    </nav>
+  </div>
+</header>
+<div class="ribbon"></div>
+<div class="wrap">
+  <div class="note" id="storeNote" hidden></div>
+
+  <!-- ================= SAISIE ================= -->
+  <section id="tab-saisie" role="tabpanel" aria-labelledby="t-saisie" class="col">
+    <h2>État des lignes</h2>
+    <section class="lines" id="lines" aria-label="État des lignes"></section>
+
+    <section class="panel" aria-labelledby="sheetTitle">
+      <div class="panel-head">
+        <h2 id="sheetTitle">Fiche des arrêts</h2>
+        <div class="meta-chip" id="sheetMeta"></div>
+      </div>
+      <div class="sheet-head">
+        <div class="field"><label for="s-machine">Machine</label><input type="text" id="s-machine" list="machines" placeholder="Obligatoire : ex. Souffleuse" autocomplete="off"></div>
+        <div class="field"><label for="s-date">Date</label>
+          <div class="dateline"><input type="date" id="s-date"><button class="btn ghost" id="s-today" type="button">Aujourd'hui</button></div></div>
+        <div class="field"><label for="s-ligne">Ligne</label><select id="s-ligne"></select></div>
+        <div class="field"><label for="s-poste">Poste</label>
+          <select id="s-poste">
+            <option value="Matin">Matin (7h–14h)</option>
+            <option value="Après-midi">Après-midi (14h–22h)</option>
+            <option value="Nuit">Nuit (22h–7h)</option>
+          </select></div>
+      </div>
+      <div class="tbl"><table class="sheet">
+        <thead><tr><th>Début de l'arrêt</th><th>Fin d'arrêt</th><th>Durée de l'arrêt</th><th>Type d'arrêt</th><th>Cause de l'arrêt</th><th>Défaillance / fonctionnement</th><th>Mode de défaut <small>(si intervention technique)</small></th><th><span class="sr">Supprimer</span></th></tr></thead>
+        <tbody id="sheetBody"></tbody>
+      </table></div>
+      <div class="err" id="sheetErr" role="alert"></div>
+    </section>
+
+      <section class="panel" aria-labelledby="listTitle">
+        <div class="panel-head">
+          <h2 id="listTitle">Arrêts de la journée</h2>
+          <div class="filters" id="filters"></div>
+        </div>
+        <div class="list" id="list"></div>
+        <div class="actions foot">
+          <button class="btn" type="button" id="copyReport">Copier le rapport</button>
+          <button class="btn" type="button" id="exportCsv">Exporter pour Excel (CSV)</button>
+          <button class="btn primary" type="button" id="impOpen">Importer une fiche papier</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="impTitle" id="impPanel" hidden>
+        <div class="panel-head"><h2 id="impTitle">Importer une fiche papier</h2><button class="btn ghost small" type="button" id="impClose">Fermer</button></div>
+        <ol class="steps">
+          <li>Appuyez sur <b>« Copier la consigne pour Claude »</b>.</li>
+          <li>Dans Claude, collez la consigne, ajoutez la photo de la fiche et envoyez.</li>
+          <li>Copiez les lignes que Claude répond, collez-les ci-dessous, puis appuyez sur <b>« Vérifier »</b>.</li>
+        </ol>
+        <div class="actions"><button class="btn" type="button" id="impPrompt">Copier la consigne pour Claude</button></div>
+        <div class="field">
+          <label for="impText">Lignes de Claude (une ligne par arrêt)</label>
+          <textarea id="impText" style="min-height:160px;font-family:var(--f-mono);font-size:13px" placeholder="Kosme;2026-10-26;07:00;45;CODE;"></textarea>
+          <div class="hint">Format : Ligne ; Date ; Heure de début ; Durée en minutes ; Code ; Remarque</div>
+        </div>
+        <div class="actions"><button class="btn" type="button" id="impCheck">Vérifier</button><button class="btn primary" type="button" id="impGo" hidden>Importer</button></div>
+        <div id="impPreview"></div>
+      </section>
+  </section>
+
+  <!-- ================= ANALYSE ================= -->
+  <section id="tab-analyse" role="tabpanel" aria-labelledby="t-analyse" class="col" hidden>
+    <div class="panel">
+      <div class="controls">
+        <div class="field"><span class="legend">Période</span>
+          <div class="filters" id="perFilters">
+            <button type="button" data-p="jour" aria-pressed="false">Journée</button>
+            <button type="button" data-p="7" aria-pressed="false">7 jours</button>
+            <button type="button" data-p="30" aria-pressed="false">30 jours</button>
+            <button type="button" data-p="tout" aria-pressed="true">Tout</button>
+          </div></div>
+        <div class="field" id="jourBox" hidden><label for="jour">Jusqu'au</label><input type="date" id="jour"></div>
+        <div class="period" id="periodText"></div>
+      </div>
+      <nav class="fil" id="fil" aria-label="Chemin dans les diagrammes"></nav>
+    </div>
+    <div class="drill" id="drill"></div>
+  </section>
+
+</div>
+<datalist id="machines"></datalist>
+<datalist id="descsDl"></datalist>
+<div id="tip" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<script src="codes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

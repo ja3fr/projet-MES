@@ -1,0 +1,53 @@
+JOURNAL DES ARRÊTS – LIGNES KOSME, SIDEL, ELOPAK, COMBI, A3 SPEED
+=================================================================
+
+INSTALLATION (une seule fois)
+1. Installer Python : https://www.python.org/downloads/
+   IMPORTANT : cocher la case « Add python.exe to PATH » au début de l'installation.
+2. Copier ce dossier « JournalArrets » où vous voulez (par exemple dans Documents).
+
+UTILISATION
+- Double-cliquer sur « Lancer le journal.bat ».
+- Une fenêtre noire s'ouvre, puis la page du journal s'ouvre dans le navigateur.
+- Laisser la fenêtre noire ouverte pendant l'utilisation. La fermer pour arrêter le journal.
+- Si la page ne s'ouvre pas, taper dans le navigateur : http://localhost:8765
+
+ONGLETS
+- Saisie : en haut de la fiche, indiquer la Machine (obligatoire), la Date, la Ligne et le Poste.
+  Puis remplir une ligne du tableau par arrêt :
+    Début de l'arrêt, Fin d'arrêt (la durée se calcule toute seule) ;
+    Type d'arrêt : Technique, Qualité, Production, Utilité ou Process ;
+    Cause de l'arrêt : rien à remplir, elle se calcule d'après la durée (micro-arrêt jusqu'à 5 min, macro-arrêt
+    au-delà) ; cocher « Cadence réduite » seulement si la ligne a ralenti sans s'arrêter ;
+    Défaillance / fonctionnement, et Mode de défaut s'il y a une intervention technique.
+  Les heures s'écrivent comme on veut (8, 830, 14h, 14:30) ; l'horloge dans la case met l'heure actuelle.
+  Chaque ligne s'enregistre toute seule quand on passe à la suivante (Entrée ou Tab).
+  Laisser « Fin d'arrêt » vide tant que la ligne est arrêtée. Laisser « Machine » vide pour consulter tous
+  les arrêts de la ligne. « Signaler un arrêt » et « Ligne repartie » notent l'heure actuelle dans la fiche.
+- Analyse : choisir la période, puis cliquer pour préciser. Chaque diagramme s'ouvre sous le précédent.
+    1. Temps d'arrêt par ligne : quelle ligne pose le plus de problèmes ;
+    2. clic sur une ligne : ses machines qui ont eu des arrêts ;
+    3. clic sur une machine : ses types d'arrêt ;
+    4. clic sur un type : ses causes (micro-arrêt, macro-arrêt, réduction de cadence) ;
+    5. clic sur une cause : ce qui s'est passé, d'après la colonne « Défaillance / fonctionnement »,
+       avec le temps de chaque description et le mode de défaut s'il est noté.
+  Recliquer sur une barre referme les diagrammes suivants ; le chemin en haut permet de remonter.
+  Les arrêts notés avant l'ajout du type d'arrêt apparaissent en « Non classé » : le choisir dans leur fiche
+  les range au bon endroit.
+- Raccourci : http://localhost:8765/#analyse ouvre directement l'onglet Analyse.
+
+LA BASE DE DONNÉES
+- Tous les arrêts sont dans le fichier : donnees\arrets.db
+  (les anciennes fiches RCFA, le plan d'action et les causes 5M y restent aussi, même s'ils ne sont plus affichés)
+- SAUVEGARDE : copier ce fichier sur une clé USB ou dans un dossier de sauvegarde, par exemple chaque semaine.
+- Ne pas supprimer ce fichier : il contient tout l'historique.
+- (Facultatif) Un fichier donnees\donnees_initiales.json, s'il existe, est chargé une seule fois
+  au tout premier lancement.
+
+FICHIERS DU PROJET
+- app.py ............... le serveur local et la base de données
+- static\index.html .... la page
+- static\style.css ..... les couleurs (thème Délice Holding) et la mise en page
+- static\logo.jpg ...... le logo affiché dans le bandeau
+- static\app.js ........ le fonctionnement de la page
+- static\codes.js ...... les lignes, les types d'arrêt, les causes et le seuil du macro-arrêt (5 min)
